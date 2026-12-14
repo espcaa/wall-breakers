@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set show_navigation = true %}
 
 {% block head %}
 <meta property="og:type" content="article">
@@ -8,6 +9,7 @@
 <meta property="og:image" content="{{ article.image }}">
 <script src="{{ url_for('static', filename='js/lightbox.js') }}"></script>
 <script src="{{ url_for('static', filename='js/print.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/reading-progress.js') }}"></script>
 <link href="{{ url_for('static', filename='css/lightbox.css') }}" rel="stylesheet">
 <title>{{ article.headline | striptags }} - Wall Breakers</title>
 
@@ -17,9 +19,11 @@
 {% endblock %}
 
 {% block content %}
+<div id="reading-progress" aria-hidden="true"></div>
 <article>
     <header>
-        <h1><a href="{{ article.url }}" target="_blank" rel="noreferrer">{% if article.FAVICON %}<img class="provider-icon" src="{{ article.FAVICON }}" title="{{ article.PROVIDER }}">{% endif %}{{ article.headline|safe }}</a></h1>
+        <div class="publication">{{ article.PROVIDER }}</div>
+        <h1><a href="{{ article.url }}" target="_blank" rel="noreferrer">{{ article.headline|safe }}</a></h1>
         <div class="subheadline">{{ article.subheadline|safe }}</div>
         <div class="metadata">
             {% if article.publication_date %}

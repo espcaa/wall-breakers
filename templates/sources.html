@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set show_navigation = true %}
+{% block head %}<title>Supported sources · Wall Breakers</title>{% endblock %}
+{% block content %}
+<div class="sources">
+    <h1>Supported sources</h1>
+    <ul>
+        {% for source in sources if source.enabled %}
+        <li>
+            {% if source.members %}
+            <details>
+                <summary>{{ source.name }} ({{ source.members | length }})</summary>
+                <p>{{ source.members | join(', ') }}</p>
+            </details>
+            {% else %}
+            {{ source.name }}
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    <a href="https://github.com/MathiasDPX/wall-breakers/issues/new?template=media-request.md">Suggest a publication ↗</a>
+</div>
+{% endblock %}

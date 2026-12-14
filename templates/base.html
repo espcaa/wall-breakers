@@ -1,26 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0f0f0f">
-    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
-    <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" sizes="any" type="image/svg+xml">
-    <meta property="og:site_name" content="Wall Breakers">
-    {% block head %}{% endblock %}
-</head>
-<body>
-    <nav><a href="/">Wall Breakers</a></nav>
-    <main>{% block content %}{% endblock %}</main>
-    <footer>
-        <div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#000000" />
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+        <link
+            href="{{ url_for('static', filename='css/style.css') }}"
+            rel="stylesheet"
+        />
+        <link
+            rel="icon"
+            href="{{ url_for('static', filename='images/favicon.svg') }}"
+            sizes="any"
+            type="image/svg+xml"
+        />
+        <meta property="og:site_name" content="Wall Breakers" />
+        {% block head %}{% endblock %}
+    </head>
+    <body>
+        {% if show_navigation %}
+        <nav class="site-nav" aria-label="Main">
+            <a class="wordmark" aria-label="Wallbreakers home" href="{{ url_for('index_route') }}">Wallbreakers</a>
+        {% endif %}
+            <button type="button" id="theme-toggle" aria-label="Switch theme">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                    <g class="sun">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+                    </g>
+                    <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+                </svg>
+            </button>
+        {% if show_navigation %}
+        </nav>
+        {% endif %}
+        <main>{% block content %}{% endblock %}</main>
+        <footer>
             {% if git_sha == "development" %}
-                Built at <time datetime="{{ build_ts.isoformat() }}">{{ build_ts.strftime('%H:%M UTC') }}</time>
+            <time title="Build time" datetime="{{ build_ts.isoformat() }}">{{ build_ts.strftime('%H:%M UTC') }}</time>
             {% else %}
-                Built on <a href="https://github.com/MathiasDPX/wall-breakers/commit/{{ git_sha }}" target="_blank" rel="noreferrer">{{ git_sha[:7] }}</a>
+            <a href="https://github.com/MathiasDPX/wall-breakers/commit/{{ git_sha }}" target="_blank" rel="noreferrer">{{ git_sha[:7] }}</a>
             {% endif %}
-        </div>
-        <a href="https://github.com/MathiasDPX/wall-breakers" target="_blank" rel="noreferrer">MathiasDPX/wall-breakers</a>
-    </footer>
-</body>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/MathiasDPX/wall-breakers" target="_blank" rel="noreferrer">MathiasDPX/wall-breakers</a>
+        </footer>
+    </body>
 </html>

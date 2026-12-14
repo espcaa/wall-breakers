@@ -122,6 +122,11 @@ def metrics_route():
         mimetype=CONTENT_TYPE_LATEST
     )
 
+@app.route("/sources")
+def sources_route():
+    return render_template("sources.html", sources=get_sources())
+
+
 @app.route("/")
 def index_route():
     return render_template("index.html", sources=get_sources())

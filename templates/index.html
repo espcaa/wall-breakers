@@ -1,92 +1,117 @@
-{% extends "base.html" %}
-
-{% block head %}
-<meta property="og:type" content="website">
-<meta property="og:title" content="Wall Breakers">
-<meta property="og:description" content="Blow up paywalls with 💣">
-<meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="{{ url_for('static', filename='images/thumbnail.jpg') }}">
+{% extends "base.html" %} {% block head %}
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Wall Breakers" />
+<meta property="og:description" content="Blow up paywalls with 💣" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta
+    property="og:image"
+    content="{{ url_for('static', filename='images/thumbnail.jpg') }}"
+/>
 <title>Wall Breakers</title>
-{% endblock %}
-
-{% block content %}
-<div class="main">
+{% endblock %} {% block content %}
+<div class="main home">
+    <h1>Wallbreakers</h1>
     <div class="article-form">
         <div class="input-wrapper">
-            <input id="searchInput" name="url" placeholder="Link to the original article" type="url" inputmode="url" autocomplete="url" required autofocus>
-            <button id="clearInput" type="button" aria-label="Clear the link" title="Clear the link" hidden></button>
+            <input
+                id="searchInput"
+                name="url"
+                placeholder="https://..."
+                type="url"
+                inputmode="url"
+                autocomplete="url"
+                required
+                autofocus
+            />
+            <button
+                id="clearInput"
+                type="button"
+                aria-label="Clear the link"
+                title="Clear the link"
+                hidden
+            ></button>
         </div>
         <p id="feedback" role="status" aria-live="polite"></p>
-    </form>
+    </div>
 
-    <section class="sources">
-        <h1>Supported sources</h1>
-        <ul>
-            {% for source in sources %}
-            {% if source.enabled %}
-            <li>
-                {%- if source.members -%}
-                <abbr title="{{ source.members|join(', ') }}">{{ source.name }}</abbr>
-                {%- else -%}
-                {{ source.name }}
-                {%- endif -%}
-            </li>
-            {% endif %}
+    {% set enabled = sources | selectattr('enabled') | map(attribute='name') |
+    list %}
+    <a class="source-preview" href="{{ url_for('sources_route') }}">
+        <span class="source-marks">
+            {% for name, mark in [('Le Monde', 'monde'), ('Le Figaro',
+            'figaro'), ('Libération', 'libe'), ('Financial Times', 'ft'),
+            ("L'Équipe", 'equipe')] if name in enabled %}
+            <svg viewBox="0 0 32 32" role="img" aria-label="{{ name }}">
+                <title>{{ name }}</title>
+                <use
+                    href="{{ url_for('static', filename='images/publications.svg') }}#{{ mark }}"
+                />
+            </svg>
             {% endfor %}
-            <li><a href="https://github.com/MathiasDPX/wall-breakers/issues/new?template=media-request.md">Suggest a media</a></li>
-        </ul>
-    </section>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path
+                    d="M6 16h20M16 6v20"
+                    fill="none"
+                    stroke="var(--accent)"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                />
+            </svg>
+        </span>
+        <span>All supported sources <span aria-hidden="true">→</span></span>
+    </a>
 </div>
 
-
 <script>
-const inputNode = document.getElementById("searchInput");
-const feedbackNode = document.getElementById("feedback");
-const clearNode = document.getElementById("clearInput");
+    const inputNode = document.getElementById("searchInput");
+    const feedbackNode = document.getElementById("feedback");
+    const clearNode = document.getElementById("clearInput");
 
-function toggleClearButton() {
-    clearNode.hidden = inputNode.value === "";
-}
-
-inputNode.addEventListener("input", toggleClearButton);
-toggleClearButton();
-
-clearNode.addEventListener("click", function () {
-    inputNode.value = "";
-    toggleClearButton();
-    feedbackNode.className = "";
-    feedbackNode.innerText = "";
-    inputNode.focus();
-});
-
-
-inputNode.addEventListener("keyup", function (event) {
-    if (event.key === "Enter") {
-        feedbackNode.className = "loading";
-        feedbackNode.innerText = "Looking for the article…";
-        
-        const params = new URLSearchParams({
-            'url': inputNode.value
-        });
-
-        fetch(`/api/getId?${params}`)
-            .then(async response => {
-                const body = await response.json();
-                if (!response.ok || body.success === false) {
-                    throw new Error(body?.error?.message || "This link is not supported.");
-                }
-                return body.data;
-            })
-            .then(data => {
-                feedbackNode.classList.add('success');
-                feedbackNode.innerText = `Redirecting to ${data.provider.name}...`;
-                window.location.assign(data.page_url)
-            })
-            .catch(error => {
-                feedbackNode.classList.add('error');
-                feedbackNode.innerText = `${error}`;
-            })
+    function toggleClearButton() {
+        clearNode.hidden = inputNode.value === "";
     }
-});
+
+    inputNode.addEventListener("input", toggleClearButton);
+    toggleClearButton();
+
+    clearNode.addEventListener("click", function () {
+        inputNode.value = "";
+        toggleClearButton();
+        feedbackNode.className = "";
+        feedbackNode.innerText = "";
+        inputNode.focus();
+    });
+
+    inputNode.addEventListener("keyup", function (event) {
+        if (event.key === "Enter") {
+            feedbackNode.className = "loading";
+            feedbackNode.innerText = "Looking for the article…";
+
+            const params = new URLSearchParams({
+                url: inputNode.value,
+            });
+
+            fetch(`/api/getId?${params}`)
+                .then(async (response) => {
+                    const body = await response.json();
+                    if (!response.ok || body.success === false) {
+                        throw new Error(
+                            body?.error?.message ||
+                                "This link is not supported.",
+                        );
+                    }
+                    return body.data;
+                })
+                .then((data) => {
+                    feedbackNode.classList.add("success");
+                    feedbackNode.innerText = `Redirecting to ${data.provider.name}...`;
+                    window.location.assign(data.page_url);
+                })
+                .catch((error) => {
+                    feedbackNode.classList.add("error");
+                    feedbackNode.innerText = `${error}`;
+                });
+        }
+    });
 </script>
 {% endblock %}
